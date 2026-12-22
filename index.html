@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Gallery</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #10202b;
+    color: #f2f7f8;
+  }
+
+  header {
+    padding: 16px 24px;
+    background: #173343;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .card {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .card img, .card video, .empty {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #24495c;
+    display: block;
+  }
+
+  .card p {
+    margin: 8px 0 0;
+  }
+
+  dialog {
+    border: 0;
+    border-radius: 12px;
+    background: #173343;
+    color: inherit;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  dialog::backdrop {
+    background: rgba(0,0,0,.8);
+  }
+
+  dialog img, dialog video {
+    max-width: 86vw;
+    max-height: 75vh;
+    display: block;
+    margin: 0 auto 12px;
+  }
+
+  .btn {
+    padding: 8px 22px;
+    border: 0;
+    border-radius: 20px;
+    background: #ffd166;
+    color: #10202b;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  footer {
+    background: #173343;
+    color: #f2f7f8;
+    text-align: center;
+    padding: 25px;
+    margin-top: 30px;
+  }
+
+  footer h2 {
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+<header>My Gallery</header>
+
+<main id="grid"></main>
+
+<dialog id="welcome">
+  <h2>Welcome to my videos and images</h2>
+  <form method="dialog">
+    <button class="btn">Enter</button>
+  </form>
+</dialog>
+
+<dialog id="viewer">
+  <div id="box"></div>
+  <form method="dialog">
+    <button class="btn">Close</button>
+  </form>
+</dialog>
+
+<script>
+
+// ADD YOUR FILES HERE
+const files = [
+  { type: "image", src: "images/a1.jpeg", title: "My first photo" },
+  { type: "image", src: "images/a2.jpeg", title: "My second photo" },
+  { type: "image", src: "images/a3.jpeg", title: "My third photo" },
+  { type: "image", src: "images/a4.jpeg", title: "My fourth photo" },
+  { type: "video", src: "videos/a5.mp4", title: "My first video" }
+];
+
+const grid = document.getElementById("grid");
+const viewer = document.getElementById("viewer");
+const box = document.getElementById("box");
+
+function makeMedia(file) {
+  const el = document.createElement(
+    file.type === "video" ? "video" : "img"
+  );
+
+  el.src = file.src;
+  el.alt = file.title;
+
+  return el;
+}
+
+files.forEach(file => {
+
+  const card = document.createElement("button");
+  card.className = "card";
+
+  const thumb = makeMedia(file);
+  thumb.preload = "metadata";
+
+  thumb.onerror = () => {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    thumb.replaceWith(empty);
+  };
+
+  const name = document.createElement("p");
+
+  name.textContent =
+    (file.type === "video" ? "▶ " : "") + file.title;
+
+  card.append(thumb, name);
+
+  card.onclick = () => {
+
+    const big = makeMedia(file);
+
+    if (file.type === "video") {
+      big.controls = true;
+      big.autoplay = true;
+    }
+
+    box.replaceChildren(big);
+    viewer.showModal();
+  };
+
+  grid.append(card);
+
+});
+
+viewer.addEventListener("close", () => box.replaceChildren());
+
+document.getElementById("welcome").showModal();
+
+</script>
+
+<!-- HELP AND CONTACT SECTION -->
+
+<footer>
+  <h2>Book Direct for massage and SAX</h2>
+  <p>For Feedback , please contact us.</p>
+  <p>For Booking , please contact us.</p>
+  <p><strong>Contact No:</strong> 8421107977</p>
+  <p>Thank you for visiting My Gallery!</p>
+</footer>
+
+</body>
+</html>
